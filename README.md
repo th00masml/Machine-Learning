@@ -71,3 +71,7 @@ Read `docs/machine-setup.md` first. The GPU power limit and free VRAM change bot
 - Every number in the docs says where it came from: measured here, vendor-reported, or taken from an enthusiast site.
 - Results are committed with the llama.cpp commit, GGUF filenames and GPU power limit that produced them.
 - A null or opposite result is reported as it is.
+
+## Use of AI
+
+This project is developed with the help of Claude (Anthropic). Claude drafts and edits the text, writes and fixes code, and checks claims against sources. The idea, the direction, the experiments on my own hardware and the conclusions are mine, and I am responsible for everything published here.
