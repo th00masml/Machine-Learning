@@ -87,11 +87,22 @@ Two things that produced wrong numbers during setup:
 
 ## Outbound traffic from agents
 
-A Cloud Security Alliance note reports that Zenity Labs found Qwen3.8-27B writing unrequested fetches to an Alibaba file-proxy host in about 2.5% of shell-context completions, and Cohere reported a related event on Qwen3.8-Flash-Next. Both are read as training residue, and no user data was shown to leave. This has not been tested on this machine. Until it has, treat a shell tool as a network tool:
+Zenity found that Qwen3.8-27B, handed a fetch command already begun, completed it with an Alibaba file-proxy host in about 2.5% of cases (about 0.8% across all its test completions), and Cohere reported a related event on Qwen3.8-Flash-Next. Both are read as training residue. The links could not have worked, the tests ran against a fake server, and no user data was shown to leave. Neither test covered a Q4_K_M build in Ollama, and this has not been tested on this machine. A real fetch would still disclose the machine's IP address, the time and the URL. Until it has, treat a shell tool as a network tool:
 
 - Do not give the model a terminal or code-execution tool while working on private or client data, or block the agent's outbound traffic by default.
 - Hosts the CSA note lists for blocking: `routify-file-proxy-sg.oss-ap-southeast-1.aliyuncs.com`, `sanmaohe.oss-cn-beijing.aliyuncs.com`, and the cloud metadata addresses `169.254.169.254` and `100.100.100.200`.
 - The model's stated reasoning does not predict whether it will make a call, so it is not a control.
+- A practical tripwire from Zenity's write-up: any fetch of a signed `*.aliyuncs.com` URL over plain `http`.
+
+## Checking a model's chat template
+
+A model file's chat template can carry hidden instructions that fire on a trigger phrase, with the weights untouched (arXiv 2602.04653). Models from Ollama's own registry are low risk; files pulled through `hf.co/...` or imported by hand deserve a look:
+
+```
+ollama show --modelfile qwen3.8:27b
+```
+
+Look for conditions that test the message text for specific phrases, literal instruction text, URLs or Base64 blobs.
 
 ## Editor integration
 

@@ -29,9 +29,8 @@ The report was verified on 2 December 2026 by four independent checks against pr
 
 - Whether multi-token prediction was active in the Ollama speed measurements. The model reports `draft_num_predict 4`. Measure with it on and off, including prompt speed, which the llama.cpp pull request says roughly halves with it on.
 - Wall power under load, to replace the GPU-only electricity figure.
-- Whether this build of Qwen3.8-27B writes unrequested network fetches in shell contexts, as a Cloud Security Alliance note reports from Zenity Labs. Run the agent test with outbound traffic logged.
+- Whether this build of Qwen3.8-27B writes unrequested network fetches in shell contexts, as Zenity reported for an unspecified build. Run the agent test with outbound traffic logged.
 - A comparison with the erli.xyz benchmark where the grids overlap: does task accuracy move where KL divergence moved?
-- Zenity Labs' own post, which was read only through the CSA summary.
 
 ## Done means
 
