@@ -163,7 +163,7 @@ Each of these changed a statement in the first version.
 1. The claim that nobody had published weight quantization crossed with KV-cache quantization was false. A 6 November 2026 benchmark does it on this exact model up to 64K, measuring KL divergence. The open question is narrower: task-level outcomes, and anything at 128K.
 2. The τ²-bench paper did not test GGUF quants. It used AWQ INT4 on vLLM, and the damage it found was in Gemma-4 and Qwen-3.5, not Qwen-3.6. The first version presented it as evidence about Q4 for a home user.
 3. NariQ was cited as showing a long-horizon cost of Q4. It says the opposite about 4 bits; the collapse is at or below 3 bits.
-4. The suggestion that larger models are more robust to quantization had no support. Both relevant sources decline to claim a size effect.
+4. The suggestion that larger models withstand quantization better had no support. Both relevant sources decline to claim a size effect.
 5. Qwen4-Max was not the first closed Qwen flagship. The Max tier was closed before, opened once for Qwen3.8, and closed again.
 6. Epoch's four-month figure is from May 2026 and its best open model was Kimi K2.6, not K3.
 7. The SWE-bench Pro and DeepSWE comparisons mix harnesses and task sets and are vendor-reported. The Terminal-Bench 4.0 figures quoted for the 27B had no traceable source and were removed.
