@@ -41,6 +41,24 @@ Record these with the results, because they change speed numbers and which cells
 - Windows shared memory: the NVIDIA driver can move overflow into system RAM without an error, which makes a cell slow instead of failing. Set "CUDA - Sysmem Fallback Policy" to "Prefer No Sysmem Fallback" in the NVIDIA Control Panel so cells that do not fit fail cleanly.
 - Speed readings from an interactive `ollama run --verbose` session can mislead: one reading showed 10.7 tok/s prompt processing for 466 tokens while a clean API call on the same machine state gave 1,008 tok/s. Trust single, fresh requests.
 
+## Pilot result (small model, CPU, partial)
+
+A pilot ran in a cloud container without a GPU: Qwen3-1.7B (unsloth GGUF), weights Q4_K_M and Q8_0, llama.cpp commit 02227e8, 3 documents x 30 questions per cell. The 4K-context cells all finished. The 16K cells were cut off by a time limit after the first one, so there is no long-context result yet. Raw outputs and the full report are in `results/pilot-qwen3-1.7b-cpu/`.
+
+At 4K context, accuracy over 90 questions:
+
+| weights | KV f16 | KV q8_0 | KV q4_0 |
+|---|---|---|---|
+| Q4_K_M | 0.71 | 0.72 | 0.54 |
+| Q8_0 | 0.77 | 0.72 | 0.42 |
+
+- A q8_0 KV cache made no measurable difference (changes of +0.01 and -0.04, neither significant; about 90% of answers identical to the f16 run).
+- A q4_0 KV cache cost 17 points on Q4_K_M weights (p = 0.014) and 34 points on Q8_0 weights (p < 0.001). Only 31% to 39% of answers matched the f16 run.
+- The interaction went against the starting hypothesis. The higher-precision weights lost more from q4_0, by 18 points (95% interval 3 to 32). Low-bit weights did not make KV quantization worse here.
+- On tool questions with Q8_0 weights, q4_0 raised wrong-tool picks from 10% to 40% and wrong argument names from 0% to 17%.
+
+What this does not show: anything about a 27B model, anything past 4K context, or anything on a GPU build. A 1.7B model may be far more fragile than a 27B. Treat it as evidence that the harness discriminates and that q4_0 deserves the test, not as the answer.
+
 ## Limits
 
 The tasks are synthetic retrieval and tool selection over log-like text. They measure whether the model can still read exact strings and names out of a quantized cache. They do not measure multi-step agent work. Thinking is disabled to keep runs deterministic and short.
