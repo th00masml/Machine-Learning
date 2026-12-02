@@ -30,7 +30,7 @@ As of 2 December 2026.
 | Item | State |
 | --- | --- |
 | Research report | Verified on 2 December 2026 by four independent checks against primary sources. Seventeen corrections applied and listed at the end of the report. |
-| Harness | Working. Smoke-tested and used for a pilot. |
+| Harness | Working. Reviewed on 2 December 2026; the defects found are fixed and the pilot re-scored. |
 | Pilot (Qwen3-1.7B, CPU) | 4K context complete, 16K cut off by a time limit. |
 | Full run (Qwen3.8-27B, RTX 4090) | Not started. Needs a local session on the workstation. |
 | Workstation speed | Measured through Ollama at four power limits. |
@@ -40,10 +40,10 @@ Pilot result at 4K context, accuracy over 90 questions per cell:
 
 | weights | KV f16 | KV q8_0 | KV q4_0 |
 | --- | --- | --- | --- |
-| Q4_K_M | 0.71 | 0.72 | 0.54 |
+| Q4_K_M | 0.71 | 0.72 | 0.57 |
 | Q8_0 | 0.77 | 0.72 | 0.42 |
 
-An 8-bit KV cache cost nothing measurable. A 4-bit KV cache cost 17 to 34 points, and the higher-precision weights lost more, which is the opposite of the hypothesis. This is one 1.7B model at short context on a CPU build, so it justifies the full run and settles nothing.
+An 8-bit KV cache cost nothing measurable. A 4-bit KV cache cost 14 to 34 points, and the higher-precision weights lost more, which is the opposite of the hypothesis. This is one 1.7B model at short context on a CPU build with three documents per cell, so it justifies the full run and settles nothing. The numbers were re-scored after a code review found a scoring defect; see `kvgrid/README.md`.
 
 ## Next steps
 
@@ -60,7 +60,7 @@ python kvgrid/kvgrid.py run --server /path/to/llama-server \
   --model q3=Qwen3.8-27B-UD-Q3_K_XL.gguf \
   --model q4=Qwen3.8-27B-UD-Q4_K_M.gguf \
   --model q5=Qwen3.8-27B-UD-Q5_K_M.gguf \
-  --kv f16 q8_0 q4_0 --ctx 16384 32768 65536 --out kvgrid/results/qwen38-27b
+  --kv f16 q8_0 q4_0 --noise-check --ctx 16384 32768 65536 --out kvgrid/results/qwen38-27b
 python kvgrid/kvgrid.py report kvgrid/results/qwen38-27b
 ```
 

@@ -18,8 +18,10 @@ Read `machine-setup.md` and `experiment-design.md` first.
 7. Cells that do not fit are recorded as failed. Rerun the same command with a lower `--ngl` to fill in the missing reference cells. Slow, same answers. The run is resumable.
 8. Rule out a bug before believing a large effect:
    - q8_0 should land between f16 and q4_0,
-   - test K-only and V-only quantization. This needs a small change to `kvgrid.py`, which currently sets `-ctk` and `-ctv` to the same type.
-9. Use at least 3 documents and 10 questions per task per cell. If an effect is borderline, raise `--docs`.
+   - test K-only and V-only quantization with `--kv q4_0:f16 f16:q4_0`,
+   - run with `--noise-check` and compare every effect with the `f16-repeat` row.
+9. Use at least 8 documents and 10 questions per task per cell (the default). Intervals resample documents, so more documents, not more questions, is what tightens them.
+10. Check the report's "Output health" table. Empty or cut-off answers mean the runtime or template is being measured, not quantization.
 
 ## Part 2: the report
 
