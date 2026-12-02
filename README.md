@@ -6,7 +6,7 @@ It has three parts: a research report, an experiment on quantization, and measur
 
 ## The question
 
-Local-LLM guidance says 4-bit quantization is near-lossless and that a 24 GB card runs a 27B model with a long context. The long context only fits if the KV cache is quantized too. Nobody appears to have published what happens when weight quantization and KV-cache quantization are combined at long context, which is the configuration a 24 GB card forces past about 64K tokens.
+Local-LLM guidance says 4-bit quantization is near-lossless and that a 24 GB card runs a 27B model with a long context. The long context only fits if the KV cache is quantized too. One community benchmark (erli.xyz, November 2026) has measured weight quantization crossed with KV-cache quantization on Qwen3.8-27B up to 64K tokens, as drift in the output distribution. No published work was found that scores the same combination on task outcomes such as tool-call errors and exact recall, and nothing covers 128K. That narrower gap is what the experiment here targets.
 
 The working hypothesis was that low-bit weights make KV-cache quantization hurt more. The first data does not support it (see Status).
 
@@ -29,7 +29,7 @@ As of 2 December 2026.
 
 | Item | State |
 | --- | --- |
-| Research report | Written from abstracts, vendor pages and secondary sources. Not yet re-checked against full papers. |
+| Research report | Verified on 2 December 2026 by four independent checks against primary sources. Seventeen corrections applied and listed at the end of the report. |
 | Harness | Working. Smoke-tested and used for a pilot. |
 | Pilot (Qwen3-1.7B, CPU) | 4K context complete, 16K cut off by a time limit. |
 | Full run (Qwen3.8-27B, RTX 4090) | Not started. Needs a local session on the workstation. |
@@ -48,7 +48,7 @@ An 8-bit KV cache cost nothing measurable. A 4-bit KV cache cost 17 to 34 points
 ## Next steps
 
 1. Run the full grid on the 4090 following `docs/validation-protocol.md`.
-2. Re-check the report's claims against primary sources and correct `docs/research-report.md`.
+2. Block and log outbound traffic from local agents before using them on private data (see `docs/machine-setup.md`).
 3. Isolate the Continue agent-mode failure with the direct tool-call test in `docs/agent-test.md`.
 
 ## Quick start

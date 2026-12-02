@@ -8,6 +8,12 @@ On a 24 GB card, a 27B model at about 4 bits per weight leaves room for roughly 
 2. Does that cost depend on how aggressively the weights are quantized?
 3. Does it grow with context length?
 
+## Prior work
+
+The closest published work is a community benchmark from 6 November 2026 ([erli.xyz](https://erli.xyz/posts/qwen38-27b-quant-kv-comparison/)): 35 weight quants of Qwen3.8-27B, each with 16-, 8- and 4-bit KV caches, on prompts up to 64K tokens, scored by KL divergence and top-1 agreement against the full-precision model. It found an 8-bit cache free and a 4-bit cache adding a roughly fixed penalty that grew 15 to 30% between the first 4K tokens and 16K to 32K. An August 2026 video ran a full two-by-two grid on Mistral 7B with answer-flip counts on 500 questions and found the two kinds of quantization interacting in both directions. The agent-focused quantization papers (arXiv 2607.27275, 2611.26157) keep the KV cache at 16 bits and name low-bit caches as future work.
+
+What this experiment adds: task-level scoring (exact recall, state tracking, tool selection with error channels) instead of distribution drift, and contexts beyond 64K where they fit. It should be presented as a complement to the erli.xyz benchmark, and its results compared with that benchmark's where they overlap.
+
 ## Hypothesis
 
 Stated before any data: low-bit weights make KV-cache quantization worse, and the damage grows with context. The pilot contradicts the first half at short context. The hypothesis is kept as written so the record shows what was predicted.
@@ -18,7 +24,7 @@ A full factorial grid:
 
 | Factor | Levels in the planned full run |
 | --- | --- |
-| Weight quantization | Three quants of one model from one quantizer, for example Q3, Q4, Q5 |
+| Weight quantization | Three quants of one model from one quantizer. Q3 and Q4 matter most, because the literature puts the threshold for agent work between them; Q5 serves as the reference |
 | KV cache type | f16, q8_0, q4_0 (keys and values set to the same type) |
 | Context size | 16K, 32K, 64K, and 128K where it fits |
 
