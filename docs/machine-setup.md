@@ -19,7 +19,7 @@ Details from `ollama show qwen3.8:27b` that matter:
 
 ## Context
 
-Ollama allocates far less than the model's maximum unless told otherwise. Set it system-wide and restart Ollama:
+Ollama allocates far less than the model's maximum unless told otherwise. Its code gives 32K to any card reporting at least 23 GiB, which includes a 24 GB RTX 4090, and 4K below that. Overflow is truncated silently. Set the context system-wide and restart Ollama:
 
 ```
 setx OLLAMA_CONTEXT_LENGTH 65536
@@ -84,6 +84,14 @@ Two things that produced wrong numbers during setup:
 2. Close game launchers and other GPU-using apps, then record baseline VRAM with no model loaded.
 3. In the NVIDIA Control Panel set "CUDA - Sysmem Fallback Policy" to "Prefer No Sysmem Fallback", so a cell that does not fit fails instead of silently spilling into system RAM and running slowly.
 4. Keep the power limit fixed for the whole run.
+
+## Outbound traffic from agents
+
+A Cloud Security Alliance note reports that Zenity Labs found Qwen3.8-27B writing unrequested fetches to an Alibaba file-proxy host in about 2.5% of shell-context completions, and Cohere reported a related event on Qwen3.8-Flash-Next. Both are read as training residue, and no user data was shown to leave. This has not been tested on this machine. Until it has, treat a shell tool as a network tool:
+
+- Do not give the model a terminal or code-execution tool while working on private or client data, or block the agent's outbound traffic by default.
+- Hosts the CSA note lists for blocking: `routify-file-proxy-sg.oss-ap-southeast-1.aliyuncs.com`, `sanmaohe.oss-cn-beijing.aliyuncs.com`, and the cloud metadata addresses `169.254.169.254` and `100.100.100.200`.
+- The model's stated reasoning does not predict whether it will make a call, so it is not a control.
 
 ## Editor integration
 

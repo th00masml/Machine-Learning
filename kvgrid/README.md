@@ -1,6 +1,6 @@
 # kvgrid
 
-Tests whether quantizing the KV cache hurts more when the weights are already low-bit, and how that changes with context length. One Python file, standard library only, drives a llama.cpp `llama-server`. The design and its weaknesses are in `../docs/experiment-design.md`; the protocol for the full run is in `../docs/validation-protocol.md`.
+Tests whether quantizing the KV cache hurts more when the weights are already low-bit, and how that changes with context length. One Python file, standard library only, drives a llama.cpp `llama-server`. Prior work measured the same cross as distribution drift up to 64K (erli.xyz, November 2026); this harness scores task outcomes. The design and its weaknesses are in `../docs/experiment-design.md`; the protocol for the full run is in `../docs/validation-protocol.md`.
 
 ## What it measures
 
@@ -14,7 +14,7 @@ Every cell sees byte-identical prompts, temperature 0, thinking off, so comparis
 
 ## Run it on a 24 GB card
 
-Build or download llama.cpp with CUDA, then fetch three weight quants of the same model from one quantizer, for example from `unsloth/Qwen3.8-27B-GGUF`: `UD-Q3_K_XL` (13.1 GB), `UD-Q4_K_M` (16.6 GB), `UD-Q5_K_M` (19.9 GB).
+Build or download llama.cpp with CUDA, then fetch three weight quants of the same model from one quantizer, for example from `unsloth/Qwen3.8-27B-GGUF`: `UD-Q3_K_XL` (13.1 GB), `UD-Q4_K_M` (16.6 GB), `UD-Q5_K_M` (19.9 GB). The Q3 and Q4 pair matters most: published results put the threshold for agent work between them.
 
 ```
 python kvgrid.py run --server /path/to/llama-server \

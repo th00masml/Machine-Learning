@@ -52,7 +52,7 @@ Cannot read properties of undefined (reading 'trim')
 
 That means the tool was called without the file path argument it requires. The model chose the right tool and the argument was missing or arrived under a different name. Since `pricing.py` did change, at least one edit was applied by some path.
 
-This is a tool-call plumbing failure, not evidence that the model cannot do the task.
+This is a tool-call plumbing failure, not evidence that the model cannot do the task. One lead: `ollama show qwen3.8:27b` reports renderer `qwen3.8` with parser `qwen3.5`, and an open, disputed Ollama issue (14493) describes the Qwen 3.5 parser expecting a different tool-call format from the one the model was trained to emit. That issue is about Qwen 3.5 and may not apply here.
 
 ## Isolating the cause
 
@@ -79,4 +79,5 @@ This test has not been run yet.
 2. Turn on "System Message tools" in Continue. The extension then describes the tools and parses the calls itself, bypassing Ollama's parser.
 3. Run the same task with a different agent on the same model, for example `ollama launch claude`. If it passes there, the editor extension is the problem.
 4. Raise thinking to xhigh and compare.
-5. Only then try a higher weight quant.
+5. Log outbound connections during the run. A Cloud Security Alliance note reports this model writing unrequested network fetches in shell contexts; see `machine-setup.md`.
+6. Only then try a higher weight quant. The published evidence does not point at Q4_K_M as the problem for this model.

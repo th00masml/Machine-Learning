@@ -1,6 +1,6 @@
 # Validation protocol
 
-What to do in a local session on the RTX 4090 workstation. Two parts: run the quantization experiment on a 27B model, then re-check the research report. Treat everything in `research-report.md` as a hypothesis.
+What to do in a local session on the RTX 4090 workstation. Part 1 is the quantization experiment on a 27B model. Part 2, re-checking the research report, was done on 2 December 2026; what remains of it is listed below.
 
 Read `machine-setup.md` and `experiment-design.md` first.
 
@@ -23,22 +23,18 @@ Read `machine-setup.md` and `experiment-design.md` first.
 
 ## Part 2: the report
 
-Verify the claims the report rests on, reading full papers where it used abstracts.
+The report was verified on 2 December 2026 by four independent checks against primary sources, and seventeen corrections were applied (listed at the end of `research-report.md`). What that pass could not settle, and a local session can:
 
-- The three quantization papers (arXiv 2607.27275, 2611.26157, 2609.32042) and the Hugging Face post on Q4_K_M against Q5_K_M. Do the full texts support what the report says about them?
-- Numbers the report marks as low confidence: Terminal-Bench 4.0 for the 27B, the enthusiast speed and VRAM tables, used-GPU prices, OpenRouter pricing.
-- The claim that nobody has published a weight and KV quantization cross at long context. Search properly. If prior work exists, cite it and compare.
-- Replace borrowed numbers with measured ones where this machine can produce them: decode and prompt speed for the 27B, VRAM at 64K with f16 KV, Ollama's default context on this card.
-
-Two findings from the workstation already bear on the report and should be folded in:
-
-- The report cites 64K with f16 KV fitting in 23.05 GB. On Windows with a normal desktop the card sat at 23.0 to 23.4 GB of 24.5 GB with the model loaded, so the margin is close to nothing.
-- Measured generation through Ollama was 110 to 113 tok/s at 220 W and above, well over the 57 to 68 tok/s the report quotes, and prompt processing reached about 2,000 tok/s against the quoted 1,250.
+- Whether multi-token prediction was active in the Ollama speed measurements. The model reports `draft_num_predict 4`. Measure with it on and off, including prompt speed, which the llama.cpp pull request says roughly halves with it on.
+- Wall power under load, to replace the GPU-only electricity figure.
+- Whether this build of Qwen3.8-27B writes unrequested network fetches in shell contexts, as a Cloud Security Alliance note reports from Zenity Labs. Run the agent test with outbound traffic logged.
+- A comparison with the erli.xyz benchmark where the grids overlap: does task accuracy move where KL divergence moved?
+- Zenity Labs' own post, which was read only through the CSA summary.
 
 ## Done means
 
 - Raw results and `report.md` committed under `kvgrid/results/`, with the llama.cpp commit, GGUF filenames, GPU driver and power limit noted.
 - A findings section in `kvgrid/README.md`: what the data shows and what it does not, with intervals. A null or opposite result is a valid outcome.
-- `research-report.md` corrected wherever a claim did not survive, with each correction noted.
+- Any further correction to `research-report.md` added to its corrections list.
 - The status table in the root `README.md` updated.
 - Work committed on the working branch. No pull request unless asked.
