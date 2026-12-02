@@ -32,6 +32,15 @@ Cells that do not fit in VRAM fail to start and are recorded as such. The run is
 
 Raise `--docs` for tighter intervals. 3 documents with 10 questions per task is 90 questions per cell, enough to see a 15-point effect and not a 5-point one.
 
+## Before you run: check the machine
+
+Record these with the results, because they change speed numbers and which cells fit.
+
+- Power limit: `nvidia-smi -q -d POWER`. On the target 4090 the current limit was found at 153 W against a 450 W default. With that limit Ollama still measured 70 tok/s generation and 1,008 tok/s prompt processing on a 38K-token prompt (Qwen3.8-27B Q4_K_M, 64K context), so the cap may cost little, but that has not been compared against 450 W. Measure both once and note which one the run used.
+- Free VRAM: with no model loaded, `nvidia-smi` should show the desktop baseline. On Windows with game launchers, Notion and similar apps open, the card sat at 23.4 of 24.5 GB with the model loaded. Close them before a run.
+- Windows shared memory: the NVIDIA driver can move overflow into system RAM without an error, which makes a cell slow instead of failing. Set "CUDA - Sysmem Fallback Policy" to "Prefer No Sysmem Fallback" in the NVIDIA Control Panel so cells that do not fit fail cleanly.
+- Speed readings from an interactive `ollama run --verbose` session can mislead: one reading showed 10.7 tok/s prompt processing for 466 tokens while a clean API call on the same machine state gave 1,008 tok/s. Trust single, fresh requests.
+
 ## Limits
 
 The tasks are synthetic retrieval and tool selection over log-like text. They measure whether the model can still read exact strings and names out of a quantized cache. They do not measure multi-step agent work. Thinking is disabled to keep runs deterministic and short.
